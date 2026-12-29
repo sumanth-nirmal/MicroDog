@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MicroDog simulator</title>
+    <meta name="description" content="Drive MicroDog, a robot dog made from two Micro Ducks. It walks, runs, fetches socks and roller skates, with real physics in your browser." />
+    <meta property="og:title" content="MicroDog: the dog that thinks it's a duck" />
+    <meta property="og:description" content="Drive MicroDog, a robot dog made from two Micro Ducks. It walks, runs, fetches socks and roller skates, with real physics in your browser." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="%VITE_SITE_URL%" />
+    <meta property="og:image" content="%VITE_SITE_URL%/resolve/main/card.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Anton: the landing's brutal print display voice (FancyTitle /
+         ComicButton on the pollen-website Microduck pages). -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 3h8v9.500l3 2.600a3.200 3.200 0 0 1-4.200 4.900L8.600 15A2 2 0 0 1 8 13.500z' fill='%23ff7a2f'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anton&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #08080c;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { height: 100%; }
+      body { background: var(--ink); overflow: hidden; }
+      #root { height: 100%; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

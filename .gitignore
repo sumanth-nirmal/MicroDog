@@ -1,0 +1,9 @@
+node_modules/
+dist/
+__pycache__/
+.venv/
+logs/
+logs_live/
+# Written by python -m microdog.robot.build
+training/microdog/robot/microdog.xml
+training/microdog/robot/scene.xml

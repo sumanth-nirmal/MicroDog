@@ -1,0 +1,5 @@
+node_modules
+dist
+# Copied from ../policies by npm run policies
+public/robots/microdog/*.onnx
+public/robots/microdog-skates/*.onnx

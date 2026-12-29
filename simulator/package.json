@@ -1,0 +1,35 @@
+{
+  "name": "microdog-simulator",
+  "private": true,
+  "version": "1.2.2",
+  "type": "module",
+  "scripts": {
+    "policies": "node tools/copy_policies.mjs",
+    "dev": "npm run policies && vite",
+    "test": "npm run policies && node --test test/sim.test.js",
+    "build": "npm run policies && vite build",
+    "build:packed": "npm run policies && PACKED=1 vite build",
+    "build:space": "npm run build && cp huggingface/README.md LICENSE NOTICE.md dist/",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@mui/material": "^9.3.1",
+    "@mujoco/mujoco": "^4.2.0",
+    "@react-three/fiber": "^9.7.0",
+    "onnxruntime-web": "^1.31.1",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "three": "^0.164.1",
+    "zustand": "^5.0.15"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "@vitejs/plugin-react": "^6.1.0",
+    "meshoptimizer": "^1.3.0",
+    "vite": "^8.2.2"
+  }
+}

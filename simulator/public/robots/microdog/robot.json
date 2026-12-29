@@ -1,0 +1,1129 @@
+{
+ "id": "microdog",
+ "name": "MicroDog",
+ "tagline": "The dog that thinks it's a duck",
+ "scene": "scene.xml",
+ "body": "body.glb",
+ "prefix": "robot/",
+ "root": "torso",
+ "physics": {
+  "timestep": 0.005,
+  "decimation": 4,
+  "iterations": 100,
+  "lsIterations": 50
+ },
+ "spawnHeight": 0.101,
+ "joints": [
+  "FL_hip_yaw",
+  "FL_hip_roll",
+  "FL_hip_pitch",
+  "FL_knee",
+  "FL_ankle",
+  "FR_hip_yaw",
+  "FR_hip_roll",
+  "FR_hip_pitch",
+  "FR_knee",
+  "FR_ankle",
+  "RL_hip_yaw",
+  "RL_hip_roll",
+  "RL_hip_pitch",
+  "RL_knee",
+  "RL_ankle",
+  "RR_hip_yaw",
+  "RR_hip_roll",
+  "RR_hip_pitch",
+  "RR_knee",
+  "RR_ankle",
+  "neck_pitch",
+  "head_pitch",
+  "head_yaw",
+  "head_roll",
+  "mouth"
+ ],
+ "pose": {
+  "FL_hip_yaw": 0.0,
+  "FL_hip_roll": 0.0,
+  "FL_hip_pitch": -0.024092,
+  "FL_knee": 1.060704,
+  "FL_ankle": 1.084796,
+  "FR_hip_yaw": 0.0,
+  "FR_hip_roll": 0.0,
+  "FR_hip_pitch": 0.024092,
+  "FR_knee": -1.060705,
+  "FR_ankle": -1.084796,
+  "RL_hip_yaw": 0.0,
+  "RL_hip_roll": 0.0,
+  "RL_hip_pitch": -0.024092,
+  "RL_knee": 1.060704,
+  "RL_ankle": 1.084796,
+  "RR_hip_yaw": 0.0,
+  "RR_hip_roll": 0.0,
+  "RR_hip_pitch": 0.024092,
+  "RR_knee": -1.060705,
+  "RR_ankle": -1.084796,
+  "neck_pitch": 0.3491,
+  "head_pitch": 0.3491,
+  "head_yaw": 0.0,
+  "head_roll": 0.0,
+  "mouth": 0.0
+ },
+ "servos": {
+  "note": "BAM m6 servo model (Rhoban, Apache-2.0): torque falls with speed and battery voltage, friction depends on load",
+  "kp": 200,
+  "errorGain": 0.0028773775022263564,
+  "supply": {
+   "volts": 7.35,
+   "dropPerNm": 0.1,
+   "minVolts": 6.0
+  },
+  "commandDelaySteps": 4,
+  "types": {
+   "xl330": {
+    "kt": 0.36601349688984386,
+    "R": 2.8113923539223227,
+    "friction_base": 0.004771183165566,
+    "friction_stribeck": 0.004676345799486616,
+    "load_friction_motor": 0.2667860954283698,
+    "load_friction_external": 8.515871897059342e-06,
+    "load_friction_motor_stribeck": 1.0722918395099123e-05,
+    "load_friction_external_stribeck": 0.08077928978935671,
+    "load_friction_motor_quad": 0.009972471242139415,
+    "load_friction_external_quad": 0.004902565732332559,
+    "dtheta_stribeck": 2.890372094130307,
+    "alpha": 8.683259907618984,
+    "friction_viscous": 0.005359668274599504,
+    "phaseCurrentLimit": 1.75
+   },
+   "xl330-mg": {
+    "kt": 0.3533070881646633,
+    "R": 2.5238319044545685,
+    "friction_base": 0.009835757281080295,
+    "friction_stribeck": 0.0026409653556522653,
+    "load_friction_motor": 0.16770020217190387,
+    "load_friction_external": 0.15707354877413618,
+    "load_friction_motor_stribeck": 0.2286663283910119,
+    "load_friction_external_stribeck": 0.08320882516682129,
+    "load_friction_motor_quad": 0.005397735405350035,
+    "load_friction_external_quad": 0.003456817566696208,
+    "dtheta_stribeck": 0.18269731212705315,
+    "alpha": 6.126070720597588,
+    "friction_viscous": 0.0051149371848746095,
+    "supplyCurrentLimit": 1.0
+   }
+  },
+  "use": [
+   [
+    "(hip_pitch|knee|neck_pitch)$",
+    "xl330-mg"
+   ],
+   [
+    ".*",
+    "xl330"
+   ]
+  ]
+ },
+ "policies": {
+  "walk": {
+   "file": "walk.onnx",
+   "inputs": [
+    "gyro",
+    "gravity",
+    "jointPos",
+    "jointVelPrev",
+    "lastAction",
+    "twist",
+    "look"
+   ],
+   "outputs": [
+    "FL_hip_yaw",
+    "FL_hip_roll",
+    "FL_hip_pitch",
+    "FL_knee",
+    "FL_ankle",
+    "FR_hip_yaw",
+    "FR_hip_roll",
+    "FR_hip_pitch",
+    "FR_knee",
+    "FR_ankle",
+    "RL_hip_yaw",
+    "RL_hip_roll",
+    "RL_hip_pitch",
+    "RL_knee",
+    "RL_ankle",
+    "RR_hip_yaw",
+    "RR_hip_roll",
+    "RR_hip_pitch",
+    "RR_knee",
+    "RR_ankle",
+    "neck_pitch",
+    "head_pitch",
+    "head_yaw",
+    "head_roll"
+   ],
+   "scale": {
+    "FL_hip_yaw": 0.0,
+    "FL_hip_roll": 0.5,
+    "FL_hip_pitch": 0.5,
+    "FL_knee": 0.5,
+    "FL_ankle": 0.5,
+    "FR_hip_yaw": 0.0,
+    "FR_hip_roll": 0.5,
+    "FR_hip_pitch": 0.5,
+    "FR_knee": 0.5,
+    "FR_ankle": 0.5,
+    "RL_hip_yaw": 0.0,
+    "RL_hip_roll": 0.5,
+    "RL_hip_pitch": 0.5,
+    "RL_knee": 0.5,
+    "RL_ankle": 0.5,
+    "RR_hip_yaw": 0.0,
+    "RR_hip_roll": 0.5,
+    "RR_hip_pitch": 0.5,
+    "RR_knee": 0.5,
+    "RR_ankle": 0.5,
+    "neck_pitch": 1.0,
+    "head_pitch": 1.0,
+    "head_yaw": 1.0,
+    "head_roll": 1.0
+   }
+  },
+  "pick": {
+   "file": "pick.onnx",
+   "inputs": [
+    "gyro",
+    "gravity",
+    "jointPos",
+    "jointVelPrev",
+    "lastAction",
+    "twist",
+    "look",
+    "phase"
+   ],
+   "outputs": [
+    "FL_hip_yaw",
+    "FL_hip_roll",
+    "FL_hip_pitch",
+    "FL_knee",
+    "FL_ankle",
+    "FR_hip_yaw",
+    "FR_hip_roll",
+    "FR_hip_pitch",
+    "FR_knee",
+    "FR_ankle",
+    "RL_hip_yaw",
+    "RL_hip_roll",
+    "RL_hip_pitch",
+    "RL_knee",
+    "RL_ankle",
+    "RR_hip_yaw",
+    "RR_hip_roll",
+    "RR_hip_pitch",
+    "RR_knee",
+    "RR_ankle",
+    "neck_pitch",
+    "head_pitch",
+    "head_yaw",
+    "head_roll"
+   ],
+   "scale": {
+    "FL_hip_yaw": 0.0,
+    "FL_hip_roll": 1.0,
+    "FL_hip_pitch": 1.0,
+    "FL_knee": 1.0,
+    "FL_ankle": 1.0,
+    "FR_hip_yaw": 0.0,
+    "FR_hip_roll": 1.0,
+    "FR_hip_pitch": 1.0,
+    "FR_knee": 1.0,
+    "FR_ankle": 1.0,
+    "RL_hip_yaw": 0.0,
+    "RL_hip_roll": 1.0,
+    "RL_hip_pitch": 1.0,
+    "RL_knee": 1.0,
+    "RL_ankle": 1.0,
+    "RR_hip_yaw": 0.0,
+    "RR_hip_roll": 1.0,
+    "RR_hip_pitch": 1.0,
+    "RR_knee": 1.0,
+    "RR_ankle": 1.0,
+    "neck_pitch": 1.0,
+    "head_pitch": 1.0,
+    "head_yaw": 0.3,
+    "head_roll": 0.3
+   },
+   "clamp": {
+    "FL_hip_yaw": [
+     -0.328336,
+     0.415602
+    ],
+    "FL_hip_roll": [
+     -0.285575,
+     0.285575
+    ],
+    "FL_hip_pitch": [
+     -1.353717,
+     1.353717
+    ],
+    "FL_knee": [
+     -1.353717,
+     1.353717
+    ],
+    "FL_ankle": [
+     -1.353717,
+     1.353717
+    ],
+    "FR_hip_yaw": [
+     -0.415602,
+     0.328336
+    ],
+    "FR_hip_roll": [
+     -0.285575,
+     0.285575
+    ],
+    "FR_hip_pitch": [
+     -1.353717,
+     1.353717
+    ],
+    "FR_knee": [
+     -1.353717,
+     1.353717
+    ],
+    "FR_ankle": [
+     -1.353717,
+     1.353717
+    ],
+    "RL_hip_yaw": [
+     -0.328336,
+     0.415602
+    ],
+    "RL_hip_roll": [
+     -0.285575,
+     0.285575
+    ],
+    "RL_hip_pitch": [
+     -1.353717,
+     1.353717
+    ],
+    "RL_knee": [
+     -1.353717,
+     1.353717
+    ],
+    "RL_ankle": [
+     -1.353717,
+     1.353717
+    ],
+    "RR_hip_yaw": [
+     -0.415602,
+     0.328336
+    ],
+    "RR_hip_roll": [
+     -0.285575,
+     0.285575
+    ],
+    "RR_hip_pitch": [
+     -1.353717,
+     1.353717
+    ],
+    "RR_knee": [
+     -1.353717,
+     1.353717
+    ],
+    "RR_ankle": [
+     -1.353717,
+     1.353717
+    ],
+    "neck_pitch": [
+     -1.379897,
+     0.856298
+    ],
+    "head_pitch": [
+     -1.353717,
+     1.353717
+    ],
+    "head_yaw": [
+     -2.610354,
+     2.610354
+    ],
+    "head_roll": [
+     -0.332699,
+     0.332699
+    ]
+   }
+  },
+  "run": {
+   "file": "run.onnx",
+   "inputs": [
+    "gyro",
+    "gravity",
+    "jointPos",
+    "jointVelPrev",
+    "lastAction",
+    "twist",
+    "look"
+   ],
+   "outputs": [
+    "FL_hip_yaw",
+    "FL_hip_roll",
+    "FL_hip_pitch",
+    "FL_knee",
+    "FL_ankle",
+    "FR_hip_yaw",
+    "FR_hip_roll",
+    "FR_hip_pitch",
+    "FR_knee",
+    "FR_ankle",
+    "RL_hip_yaw",
+    "RL_hip_roll",
+    "RL_hip_pitch",
+    "RL_knee",
+    "RL_ankle",
+    "RR_hip_yaw",
+    "RR_hip_roll",
+    "RR_hip_pitch",
+    "RR_knee",
+    "RR_ankle",
+    "neck_pitch",
+    "head_pitch",
+    "head_yaw",
+    "head_roll"
+   ],
+   "scale": {
+    "FL_hip_yaw": 0.0,
+    "FL_hip_roll": 0.5,
+    "FL_hip_pitch": 0.5,
+    "FL_knee": 0.5,
+    "FL_ankle": 0.5,
+    "FR_hip_yaw": 0.0,
+    "FR_hip_roll": 0.5,
+    "FR_hip_pitch": 0.5,
+    "FR_knee": 0.5,
+    "FR_ankle": 0.5,
+    "RL_hip_yaw": 0.0,
+    "RL_hip_roll": 0.5,
+    "RL_hip_pitch": 0.5,
+    "RL_knee": 0.5,
+    "RL_ankle": 0.5,
+    "RR_hip_yaw": 0.0,
+    "RR_hip_roll": 0.5,
+    "RR_hip_pitch": 0.5,
+    "RR_knee": 0.5,
+    "RR_ankle": 0.5,
+    "neck_pitch": 1.0,
+    "head_pitch": 1.0,
+    "head_yaw": 1.0,
+    "head_roll": 1.0
+   }
+  },
+  "bow": {
+   "file": "bow.onnx",
+   "inputs": [
+    "gyro",
+    "gravity",
+    "jointPos",
+    "jointVelPrev",
+    "lastAction",
+    "clip"
+   ],
+   "outputs": [
+    "FL_hip_yaw",
+    "FL_hip_roll",
+    "FL_hip_pitch",
+    "FL_knee",
+    "FL_ankle",
+    "FR_hip_yaw",
+    "FR_hip_roll",
+    "FR_hip_pitch",
+    "FR_knee",
+    "FR_ankle",
+    "RL_hip_yaw",
+    "RL_hip_roll",
+    "RL_hip_pitch",
+    "RL_knee",
+    "RL_ankle",
+    "RR_hip_yaw",
+    "RR_hip_roll",
+    "RR_hip_pitch",
+    "RR_knee",
+    "RR_ankle",
+    "neck_pitch",
+    "head_pitch",
+    "head_yaw",
+    "head_roll",
+    "mouth"
+   ],
+   "scale": {
+    "FL_hip_yaw": 0.35,
+    "FL_hip_roll": 0.35,
+    "FL_hip_pitch": 0.35,
+    "FL_knee": 0.35,
+    "FL_ankle": 0.35,
+    "FR_hip_yaw": 0.35,
+    "FR_hip_roll": 0.35,
+    "FR_hip_pitch": 0.35,
+    "FR_knee": 0.35,
+    "FR_ankle": 0.35,
+    "RL_hip_yaw": 0.35,
+    "RL_hip_roll": 0.35,
+    "RL_hip_pitch": 0.35,
+    "RL_knee": 0.35,
+    "RL_ankle": 0.35,
+    "RR_hip_yaw": 0.35,
+    "RR_hip_roll": 0.35,
+    "RR_hip_pitch": 0.35,
+    "RR_knee": 0.35,
+    "RR_ankle": 0.35,
+    "neck_pitch": 0.35,
+    "head_pitch": 0.35,
+    "head_yaw": 0.35,
+    "head_roll": 0.35,
+    "mouth": 0.0
+   },
+   "follow": true,
+   "clamp": {
+    "FL_hip_yaw": [
+     -0.328336,
+     0.415602
+    ],
+    "FL_hip_roll": [
+     -0.285575,
+     0.285575
+    ],
+    "FL_hip_pitch": [
+     -1.353717,
+     1.353717
+    ],
+    "FL_knee": [
+     -1.353717,
+     1.353717
+    ],
+    "FL_ankle": [
+     -1.353717,
+     1.353717
+    ],
+    "FR_hip_yaw": [
+     -0.415602,
+     0.328336
+    ],
+    "FR_hip_roll": [
+     -0.285575,
+     0.285575
+    ],
+    "FR_hip_pitch": [
+     -1.353717,
+     1.353717
+    ],
+    "FR_knee": [
+     -1.353717,
+     1.353717
+    ],
+    "FR_ankle": [
+     -1.353717,
+     1.353717
+    ],
+    "RL_hip_yaw": [
+     -0.328336,
+     0.415602
+    ],
+    "RL_hip_roll": [
+     -0.285575,
+     0.285575
+    ],
+    "RL_hip_pitch": [
+     -1.353717,
+     1.353717
+    ],
+    "RL_knee": [
+     -1.353717,
+     1.353717
+    ],
+    "RL_ankle": [
+     -1.353717,
+     1.353717
+    ],
+    "RR_hip_yaw": [
+     -0.415602,
+     0.328336
+    ],
+    "RR_hip_roll": [
+     -0.285575,
+     0.285575
+    ],
+    "RR_hip_pitch": [
+     -1.353717,
+     1.353717
+    ],
+    "RR_knee": [
+     -1.353717,
+     1.353717
+    ],
+    "RR_ankle": [
+     -1.353717,
+     1.353717
+    ],
+    "neck_pitch": [
+     -1.379897,
+     0.856298
+    ],
+    "head_pitch": [
+     -1.353717,
+     1.353717
+    ],
+    "head_yaw": [
+     -2.610354,
+     2.610354
+    ],
+    "head_roll": [
+     -0.332699,
+     0.332699
+    ],
+    "mouth": [
+     0.003277,
+     0.433056
+    ]
+   }
+  },
+  "waddle": {
+   "file": "waddle.onnx",
+   "inputs": [
+    "gyro",
+    "gravity",
+    "jointPos",
+    "jointVelPrev",
+    "lastAction",
+    "clip"
+   ],
+   "outputs": [
+    "FL_hip_yaw",
+    "FL_hip_roll",
+    "FL_hip_pitch",
+    "FL_knee",
+    "FL_ankle",
+    "FR_hip_yaw",
+    "FR_hip_roll",
+    "FR_hip_pitch",
+    "FR_knee",
+    "FR_ankle",
+    "RL_hip_yaw",
+    "RL_hip_roll",
+    "RL_hip_pitch",
+    "RL_knee",
+    "RL_ankle",
+    "RR_hip_yaw",
+    "RR_hip_roll",
+    "RR_hip_pitch",
+    "RR_knee",
+    "RR_ankle",
+    "neck_pitch",
+    "head_pitch",
+    "head_yaw",
+    "head_roll",
+    "mouth"
+   ],
+   "scale": {
+    "FL_hip_yaw": 0.35,
+    "FL_hip_roll": 0.35,
+    "FL_hip_pitch": 0.35,
+    "FL_knee": 0.35,
+    "FL_ankle": 0.35,
+    "FR_hip_yaw": 0.35,
+    "FR_hip_roll": 0.35,
+    "FR_hip_pitch": 0.35,
+    "FR_knee": 0.35,
+    "FR_ankle": 0.35,
+    "RL_hip_yaw": 0.35,
+    "RL_hip_roll": 0.35,
+    "RL_hip_pitch": 0.35,
+    "RL_knee": 0.35,
+    "RL_ankle": 0.35,
+    "RR_hip_yaw": 0.35,
+    "RR_hip_roll": 0.35,
+    "RR_hip_pitch": 0.35,
+    "RR_knee": 0.35,
+    "RR_ankle": 0.35,
+    "neck_pitch": 0.35,
+    "head_pitch": 0.35,
+    "head_yaw": 0.35,
+    "head_roll": 0.35,
+    "mouth": 0.0
+   },
+   "follow": true,
+   "clamp": {
+    "FL_hip_yaw": [
+     -0.328336,
+     0.415602
+    ],
+    "FL_hip_roll": [
+     -0.285575,
+     0.285575
+    ],
+    "FL_hip_pitch": [
+     -1.353717,
+     1.353717
+    ],
+    "FL_knee": [
+     -1.353717,
+     1.353717
+    ],
+    "FL_ankle": [
+     -1.353717,
+     1.353717
+    ],
+    "FR_hip_yaw": [
+     -0.415602,
+     0.328336
+    ],
+    "FR_hip_roll": [
+     -0.285575,
+     0.285575
+    ],
+    "FR_hip_pitch": [
+     -1.353717,
+     1.353717
+    ],
+    "FR_knee": [
+     -1.353717,
+     1.353717
+    ],
+    "FR_ankle": [
+     -1.353717,
+     1.353717
+    ],
+    "RL_hip_yaw": [
+     -0.328336,
+     0.415602
+    ],
+    "RL_hip_roll": [
+     -0.285575,
+     0.285575
+    ],
+    "RL_hip_pitch": [
+     -1.353717,
+     1.353717
+    ],
+    "RL_knee": [
+     -1.353717,
+     1.353717
+    ],
+    "RL_ankle": [
+     -1.353717,
+     1.353717
+    ],
+    "RR_hip_yaw": [
+     -0.415602,
+     0.328336
+    ],
+    "RR_hip_roll": [
+     -0.285575,
+     0.285575
+    ],
+    "RR_hip_pitch": [
+     -1.353717,
+     1.353717
+    ],
+    "RR_knee": [
+     -1.353717,
+     1.353717
+    ],
+    "RR_ankle": [
+     -1.353717,
+     1.353717
+    ],
+    "neck_pitch": [
+     -1.379897,
+     0.856298
+    ],
+    "head_pitch": [
+     -1.353717,
+     1.353717
+    ],
+    "head_yaw": [
+     -2.610354,
+     2.610354
+    ],
+    "head_roll": [
+     -0.332699,
+     0.332699
+    ],
+    "mouth": [
+     0.003277,
+     0.433056
+    ]
+   }
+  },
+  "realduck": {
+   "file": "realduck.onnx",
+   "inputs": [
+    "gyro",
+    "gravity",
+    "jointPos",
+    "jointVelPrev",
+    "lastAction",
+    "clip"
+   ],
+   "outputs": [
+    "FL_hip_yaw",
+    "FL_hip_roll",
+    "FL_hip_pitch",
+    "FL_knee",
+    "FL_ankle",
+    "FR_hip_yaw",
+    "FR_hip_roll",
+    "FR_hip_pitch",
+    "FR_knee",
+    "FR_ankle",
+    "RL_hip_yaw",
+    "RL_hip_roll",
+    "RL_hip_pitch",
+    "RL_knee",
+    "RL_ankle",
+    "RR_hip_yaw",
+    "RR_hip_roll",
+    "RR_hip_pitch",
+    "RR_knee",
+    "RR_ankle",
+    "neck_pitch",
+    "head_pitch",
+    "head_yaw",
+    "head_roll",
+    "mouth"
+   ],
+   "scale": {
+    "FL_hip_yaw": 0.35,
+    "FL_hip_roll": 0.35,
+    "FL_hip_pitch": 0.35,
+    "FL_knee": 0.35,
+    "FL_ankle": 0.35,
+    "FR_hip_yaw": 0.35,
+    "FR_hip_roll": 0.35,
+    "FR_hip_pitch": 0.35,
+    "FR_knee": 0.35,
+    "FR_ankle": 0.35,
+    "RL_hip_yaw": 0.35,
+    "RL_hip_roll": 0.35,
+    "RL_hip_pitch": 0.35,
+    "RL_knee": 0.35,
+    "RL_ankle": 0.35,
+    "RR_hip_yaw": 0.35,
+    "RR_hip_roll": 0.35,
+    "RR_hip_pitch": 0.35,
+    "RR_knee": 0.35,
+    "RR_ankle": 0.35,
+    "neck_pitch": 0.35,
+    "head_pitch": 0.35,
+    "head_yaw": 0.35,
+    "head_roll": 0.35,
+    "mouth": 0.0
+   },
+   "follow": true,
+   "clamp": {
+    "FL_hip_yaw": [
+     -0.328336,
+     0.415602
+    ],
+    "FL_hip_roll": [
+     -0.285575,
+     0.285575
+    ],
+    "FL_hip_pitch": [
+     -1.353717,
+     1.353717
+    ],
+    "FL_knee": [
+     -1.353717,
+     1.353717
+    ],
+    "FL_ankle": [
+     -1.353717,
+     1.353717
+    ],
+    "FR_hip_yaw": [
+     -0.415602,
+     0.328336
+    ],
+    "FR_hip_roll": [
+     -0.285575,
+     0.285575
+    ],
+    "FR_hip_pitch": [
+     -1.353717,
+     1.353717
+    ],
+    "FR_knee": [
+     -1.353717,
+     1.353717
+    ],
+    "FR_ankle": [
+     -1.353717,
+     1.353717
+    ],
+    "RL_hip_yaw": [
+     -0.328336,
+     0.415602
+    ],
+    "RL_hip_roll": [
+     -0.285575,
+     0.285575
+    ],
+    "RL_hip_pitch": [
+     -1.353717,
+     1.353717
+    ],
+    "RL_knee": [
+     -1.353717,
+     1.353717
+    ],
+    "RL_ankle": [
+     -1.353717,
+     1.353717
+    ],
+    "RR_hip_yaw": [
+     -0.415602,
+     0.328336
+    ],
+    "RR_hip_roll": [
+     -0.285575,
+     0.285575
+    ],
+    "RR_hip_pitch": [
+     -1.353717,
+     1.353717
+    ],
+    "RR_knee": [
+     -1.353717,
+     1.353717
+    ],
+    "RR_ankle": [
+     -1.353717,
+     1.353717
+    ],
+    "neck_pitch": [
+     -1.379897,
+     0.856298
+    ],
+    "head_pitch": [
+     -1.353717,
+     1.353717
+    ],
+    "head_yaw": [
+     -2.610354,
+     2.610354
+    ],
+    "head_roll": [
+     -0.332699,
+     0.332699
+    ],
+    "mouth": [
+     0.003277,
+     0.433056
+    ]
+   }
+  },
+  "kick": {
+   "file": "kick.onnx",
+   "inputs": [
+    "gyro",
+    "gravity",
+    "jointPos",
+    "jointVelPrev",
+    "lastAction",
+    "twist",
+    "look",
+    "ball",
+    "headingError",
+    "kick"
+   ],
+   "outputs": [
+    "FL_hip_yaw",
+    "FL_hip_roll",
+    "FL_hip_pitch",
+    "FL_knee",
+    "FL_ankle",
+    "FR_hip_yaw",
+    "FR_hip_roll",
+    "FR_hip_pitch",
+    "FR_knee",
+    "FR_ankle",
+    "RL_hip_yaw",
+    "RL_hip_roll",
+    "RL_hip_pitch",
+    "RL_knee",
+    "RL_ankle",
+    "RR_hip_yaw",
+    "RR_hip_roll",
+    "RR_hip_pitch",
+    "RR_knee",
+    "RR_ankle",
+    "neck_pitch",
+    "head_pitch",
+    "head_yaw",
+    "head_roll"
+   ],
+   "scale": {
+    "FL_hip_yaw": 0.25,
+    "FL_hip_roll": 0.5,
+    "FL_hip_pitch": 0.5,
+    "FL_knee": 0.5,
+    "FL_ankle": 0.5,
+    "FR_hip_yaw": 0.25,
+    "FR_hip_roll": 0.5,
+    "FR_hip_pitch": 0.5,
+    "FR_knee": 0.5,
+    "FR_ankle": 0.5,
+    "RL_hip_yaw": 0.0,
+    "RL_hip_roll": 0.5,
+    "RL_hip_pitch": 0.5,
+    "RL_knee": 0.5,
+    "RL_ankle": 0.5,
+    "RR_hip_yaw": 0.0,
+    "RR_hip_roll": 0.5,
+    "RR_hip_pitch": 0.5,
+    "RR_knee": 0.5,
+    "RR_ankle": 0.5,
+    "neck_pitch": 1.0,
+    "head_pitch": 1.0,
+    "head_yaw": 1.0,
+    "head_roll": 1.0
+   }
+  }
+ },
+ "drive": {
+  "policy": "walk",
+  "forward": 0.4,
+  "backward": -0.3,
+  "strafe": 0.2,
+  "turn": 1.0,
+  "look": {
+   "neck_pitch": [
+    -0.3,
+    0.3
+   ],
+   "head_pitch": [
+    -0.4,
+    0.4
+   ],
+   "head_yaw": [
+    -0.9,
+    0.9
+   ],
+   "head_roll": [
+    -0.15,
+    0.15
+   ]
+  },
+  "run": {
+   "policy": "run",
+   "forward": 1.2,
+   "turn": 0.6
+  }
+ },
+ "mouth": {
+  "joint": "mouth",
+  "closed": -0.087,
+  "open": 0.45
+ },
+ "fetch": {
+  "policy": "pick",
+  "carry": [
+   "neck_pitch",
+   "head_pitch",
+   "head_yaw",
+   "head_roll"
+  ],
+  "padSites": [
+   "head_pad_up",
+   "head_pad_low"
+  ],
+  "footSites": [
+   "FL_foot",
+   "FR_foot",
+   "RL_foot",
+   "RR_foot"
+  ],
+  "reach": 0.22152,
+  "landing": 0.147,
+  "period": 5.0,
+  "squareUp": 0.6
+ },
+ "toy": {
+  "body": "bone/bone",
+  "prefix": "bone/",
+  "segments": [
+   "bone",
+   "sock1",
+   "sock2",
+   "sock3",
+   "sock4",
+   "sock5",
+   "sock6"
+  ],
+  "legSegments": 4,
+  "radius": 0.008,
+  "spacing": 0.0256
+ },
+ "moves": {
+  "bow": {
+   "file": "bow.json",
+   "policy": "bow"
+  },
+  "waddle": {
+   "file": "waddle.json",
+   "policy": "waddle"
+  },
+  "realduck": {
+   "file": "realduck.json",
+   "policy": "realduck"
+  },
+  "sit": {
+   "file": "sit.json",
+   "hold": true
+  },
+  "nap": {
+   "file": "nap.json",
+   "hold": true
+  }
+ },
+ "show": {
+  "head": "head_bottom_head_shell",
+  "feet": [
+   "FL_foot",
+   "FR_foot",
+   "RL_foot",
+   "RR_foot"
+  ],
+  "hat": {
+   "from": [
+    0,
+    -0.1,
+    -0.014
+   ],
+   "down": [
+    0,
+    1,
+    0
+   ],
+   "forward": [
+    0,
+    0,
+    -1
+   ]
+  }
+ },
+ "ball": {
+  "body": "ball/ball",
+  "radius": 0.035
+ },
+ "kick": {
+  "policy": "kick",
+  "speed": 0.35,
+  "touch": {
+   "left": [
+    "ball_FL_foot_collision",
+    "ball_FL_leg_left_collision"
+   ],
+   "right": [
+    "ball_FR_foot_collision",
+    "ball_FR_leg_right_collision"
+   ]
+  }
+ }
+}

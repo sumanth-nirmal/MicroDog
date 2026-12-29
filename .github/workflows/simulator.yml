@@ -1,0 +1,38 @@
+name: Test and publish the simulator
+
+on:
+  push:
+    branches: [main]
+    paths: ["simulator/**", "policies/**", ".github/workflows/simulator.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: simulator
+  cancel-in-progress: false
+
+jobs:
+  simulator:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: simulator
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: simulator/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:space
+      # Updates the Hugging Face Space. It runs only when the repository has a variable HF_SPACE (for example
+      # name/microdog) and a secret HF_TOKEN that can write to that Space.
+      - if: vars.HF_SPACE != ''
+        run: pipx run --spec huggingface_hub hf upload "$HF_SPACE" dist . --repo-type space --delete "*" --commit-message "Update from GitHub"
+        env:
+          HF_SPACE: ${{ vars.HF_SPACE }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}

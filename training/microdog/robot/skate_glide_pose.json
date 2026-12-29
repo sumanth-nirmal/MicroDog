@@ -1,0 +1,43 @@
+{
+ "note": "skating glide pose from a search (0.11, 0, -0.06, 0.6, -1.2, 0.0) (h, pitch, front dx, rear hip, rear knee, neck); joints by name, root = pos(3)+quat(4)",
+ "root": [
+  0.0,
+  0.0,
+  0.11,
+  1.0,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "joints": {
+  "FL_hip_yaw": 0.0,
+  "FL_hip_roll": 0.0,
+  "FL_hip_pitch": 0.6631265109124997,
+  "FL_knee": 0.26295394744737405,
+  "FL_ankle": -0.4001725633353571,
+  "FL_passive_wheel_front": 0.0,
+  "FL_passive_wheel_rear": 0.0,
+  "FR_hip_yaw": 0.0,
+  "FR_hip_roll": 0.0,
+  "FR_hip_pitch": -0.7041070628056084,
+  "FR_knee": -0.3194459962746606,
+  "FR_ankle": 0.3846610665289641,
+  "FR_passive_wheel_front": 0.0,
+  "FR_passive_wheel_rear": 0.0,
+  "RL_hip_yaw": 0.0,
+  "RL_hip_roll": 0.0,
+  "RL_hip_pitch": 0.7876534124126805,
+  "RL_knee": -1.477693749157054,
+  "RL_ankle": -0.4653471615697364,
+  "RR_hip_yaw": 0.0,
+  "RR_hip_roll": 0.0,
+  "RR_hip_pitch": -0.7876542394042019,
+  "RR_knee": 1.4776925930033813,
+  "RR_ankle": 0.46534683240758057,
+  "neck_pitch": 0.3491,
+  "head_pitch": 0.3491,
+  "head_yaw": 0.0,
+  "head_roll": 0.0,
+  "mouth": 0.0
+ }
+}
