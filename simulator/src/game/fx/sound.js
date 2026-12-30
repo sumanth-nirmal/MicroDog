@@ -12,6 +12,11 @@ export function unlock() { // must follow a click or key press
   }
   if (ac.state === "suspended") ac.resume().catch(() => {});
 }
+// When the game starts without a click, the browser allows sound only after the first one.
+export function unlockLater() {
+  const kinds = ["pointerup", "keydown"], go = () => { unlock(); for (const k of kinds) removeEventListener(k, go, true); };
+  for (const k of kinds) addEventListener(k, go, true);
+}
 export function setMuted(m) {
   muted = m;
   if (out) out.gain.setTargetAtTime(m ? 0 : 0.5, ac.currentTime, 0.02);

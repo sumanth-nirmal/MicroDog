@@ -18,7 +18,7 @@ function Btn({ k, children, onClick, ...p }) {
 }
 const LABEL = {
   "walk to sock": "Going for the sock", "line up": "Lining up", stop: "Holding still", "pick up": "Picking it up", "got it": "Got it!", carry: "Bringing it home", "put down": "Putting it down", "step back": "Stepping back", done: "Good dog!", "gave up": "Lost the sock", "try again": "Trying again",
-  waiting: "Waiting for a sock", "you drive": "You're driving", running: "Zoomies!", skating: "Skating!", oops: "Oops", sit: "Good sit!", bow: "Play with me!", waddle: "Waddle parade", realduck: "I'm a real duck!", "getting ready": "Finding room", kicking: "Goal machine!", nap: "Napping",
+  waiting: "Waiting for a sock", "you drive": "You're driving", stroll: "Out for a stroll", running: "Zoomies!", skating: "Skating!", oops: "Oops", sit: "Good sit!", bow: "Play with me!", waddle: "Waddle parade", realduck: "I'm a real duck!", "getting ready": "Finding room", kicking: "Goal machine!", nap: "Napping",
 };
 const time = (s) => `${s.toFixed(s % 1 ? 1 : 0)} s`;
 
@@ -35,7 +35,7 @@ export default function Hud() {
     return () => clearTimeout(t);
   }, [dashDone, touchMode, mode]);
   if (!playing) return null;
-  const skates = mode === "skates", idle = ["waiting", "you drive", "running", "sit", "nap"].includes(activity);
+  const skates = mode === "skates", idle = ["waiting", "you drive", "stroll", "running", "sit", "nap"].includes(activity);
   const stat = { ...plate, minHeight: 36, px: ".8rem", display: "flex", alignItems: "center", fontFamily: ANTON, fontSize: ".95rem", whiteSpace: "nowrap" };
   const status = skates && activity === "waiting" ? "Ready to roll" : LABEL[activity] ?? "";
   const hint = skates

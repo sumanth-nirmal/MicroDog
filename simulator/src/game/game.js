@@ -19,10 +19,10 @@ import { Pops } from "./fx/pops.js";
 import { HATS, Wardrobe } from "./fx/hats.js";
 import { snap } from "./photo.js";
 import { Ducklings } from "./ducklings.js";
-import { sfx, unlock, setMuted, rolling } from "./fx/sound.js";
+import { sfx, unlock, unlockLater, setMuted, rolling } from "./fx/sound.js";
 import { Fetch, STATES, DONE, PICK } from "../core/fetch.js";
 import { Kick, KICK } from "../core/kick.js";
-import { Brain, mindTheWalls, zoomies } from "../core/brain.js";
+import { Brain, mindTheWalls, stroll, zoomies } from "../core/brain.js";
 import { clamp, wrap } from "../core/sim.js";
 
 const HOME = [0, 0]; // where the sock goes, MuJoCo coordinates
@@ -154,7 +154,8 @@ export async function bootGame({ scene, camera, renderer }) {
 
   const say = (activity) => get().activity !== activity && set({ activity });
   const playing = () => get().playing && !get().switching;
-  const touched = () => { lastInput = time; if (!get().used) set({ used: true }); };
+  let auto = null; // { step, until }: the robot drives itself after a ?move= link, until somebody takes over
+  const touched = () => { lastInput = time; auto = null; if (!get().used) set({ used: true }); };
 
   // The Run button. With a touch stick it only sets the pace; on a computer the dog also takes off by itself.
   function toggleRun() {
@@ -375,9 +376,11 @@ export async function bootGame({ scene, camera, renderer }) {
       if (driving && cmd[0] < 0) stopRun(); // the back key ends the zoomies
       else if (!driving) { ({ cmd, run, turning } = zoomies(sim.pose(), kit.half, robot.drive, turning)); driving = true; }
     }
+    const alone = auto && !driving && !controller.locked && (time < auto.until || (auto = null));
+    if (alone) { ({ cmd, run } = auto.step(sim.pose(), robot.drive)); driving = true; }
     const steering = mode === "kick" && driving && cmd[0] >= 0; // while kicking, left and right bend the line; back stops
     if (steering) touched();
-    else if (driving) { endKick(); mode = "drive"; restAt = time; praiseUntil = 0; wantFetch = false; touched(); }
+    else if (driving) { endKick(); mode = "drive"; restAt = time; praiseUntil = 0; wantFetch = false; if (alone) lastInput = time; else touched(); }
     if (mode === "drive" && !driving && time - restAt > 0.3) mode = "idle";
     if (wantFetch) {
       if (brain.doing) brain.stand();
@@ -421,7 +424,7 @@ export async function bootGame({ scene, camera, renderer }) {
       const safe = mindTheWalls(p, kit.half, mode === "drive" ? cmd : [0, 0, 0], run, robot.drive);
       await brain.step(safe.cmd, { run: safe.run, look: lookTarget(p, cmd, mode === "drive") });
       const quiet = mode === "idle" && !brain.doing && !wantFetch;
-      if (mode === "drive") say(robot.drive.minForward ? "skating" : brain.fast || (get().run && !get().touchMode) ? "running" : "you drive");
+      if (mode === "drive") say(robot.drive.minForward ? "skating" : brain.fast || (get().run && !get().touchMode) ? "running" : auto ? "stroll" : "you drive");
       else if (brain.doing) say(brain.doing);
       else if (time > praiseUntil) say("waiting");
       if (quiet && playing()) {
@@ -562,14 +565,27 @@ export async function bootGame({ scene, camera, renderer }) {
     marker.update(dt, t && [t[0], t[1]]);
   };
 
+  // Links that open on a move, such as ?move=kick.
+  const alone = (step, seconds) => { auto = { step, until: time + seconds }; };
+  const OPENERS = {
+    kick: toggleKick,
+    fetch: () => throwSock(0.6, 0.12),
+    run: () => (get().touchMode ? alone((p, d) => { const z = zoomies(p, kit.half, d, turning); turning = z.turning; return z; }, 30) : toggleRun()),
+    walk: () => alone((p, d) => stroll(p, kit.half, d, kit.ducklings.nearest(p.x, p.y)), 40),
+    skate: async () => { await switchMode("skates"); if (get().mode === "skates") alone((p, d) => stroll(p, kit.half, d), 30); },
+    cuddle: () => { act("sit"); setTimeout(() => playing() && pet(), 1800); },
+    ...Object.fromEntries(["realduck", "waddle", "bow", "sit", "nap", "speak", "tilt"].map((name) => [name, () => act(name)])),
+  };
+  const asked = new URLSearchParams(location.search).get("move"), opener = Object.hasOwn(OPENERS, asked ?? "") ? OPENERS[asked] : null;
+
+  function start(first) {
+    controller.setLocked(false);
+    set({ playing: true });
+    lastInput = time;
+    setTimeout(first, 500);
+  }
   Object.assign(gameApi, {
-    play: () => {
-      unlock();
-      controller.setLocked(false);
-      set({ playing: true });
-      lastInput = time;
-      setTimeout(() => get().playing && speak(), 500);
-    },
+    play: () => { unlock(); start(() => get().playing && speak()); },
     pause: () => { controller.setLocked(true); set({ playing: false }); },
     mute: () => { const m = !get().muted; setMuted(m); set({ muted: m }); },
     throwAnywhere, throwSock, startFetch, toggleKick: () => { if (playing()) { touched(); toggleKick(); } }, toggleRun: () => { if (playing() && !fellAt) { touched(); toggleRun(); } }, act, pet, switchMode, newDucks, nextHat, photo,
@@ -577,6 +593,10 @@ export async function bootGame({ scene, camera, renderer }) {
     camera, orbit, kit: () => kit,
   });
   set({ boot: "ready", step: "", progress: 1 });
+  if (opener) {
+    unlockLater();
+    start(async () => { if (playing()) { await opener(); set({ used: false }); } }); // keep the hint up: nobody has touched anything yet
+  }
   // Get the skates ready while the title is up, so putting them on is instant.
   if (modes.skates) setTimeout(() => loadKit("skates").catch(() => {}), 1000);
 }

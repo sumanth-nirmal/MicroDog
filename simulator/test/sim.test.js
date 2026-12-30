@@ -7,7 +7,7 @@ import fs from "node:fs";
 import { nodeSim, rng } from "./node-sim.js";
 import { Policy } from "../src/core/policy.js";
 import { Fetch, DONE } from "../src/core/fetch.js";
-import { Brain, mindTheWalls, zoomies } from "../src/core/brain.js";
+import { Brain, mindTheWalls, zoomies, stroll } from "../src/core/brain.js";
 import { Kick, KICK } from "../src/core/kick.js";
 
 let sim;
@@ -229,4 +229,21 @@ test("slows down from a run without tipping over, at nearly any moment", async (
     }
   }
   assert(tipped.length <= 1, `tipped over after a run of ${tipped.join("; ")}`); // 1 of 48; braking harder made it 1 in 10
+});
+
+test("strolls by itself after a link: a minute on foot and on skates, without a fall or a wall", async () => {
+  for (const [id, half] of [["microdog", 2.7], ["microdog-skates", 6.9]]) {
+    const s = await nodeSim(id, half), b = new Brain(s);
+    let far = 0, way = 0, last = s.pose();
+    for (let k = 0; k < 60 / s.dt; k++) {
+      const p = s.pose(), { cmd, run } = stroll(p, half, s.robot.drive), safe = mindTheWalls(p, half, cmd, run, s.robot.drive);
+      await b.step(safe.cmd, { run: safe.run });
+      way += Math.hypot(p.x - last.x, p.y - last.y);
+      last = p;
+      far = Math.max(far, Math.abs(p.x), Math.abs(p.y));
+      assert(p.up > 0.8, `${id} tipped over after ${(k * s.dt).toFixed(1)} s`);
+    }
+    assert(way > 15, `${id} went only ${way.toFixed(1)} m`);
+    assert(far < half - 0.2, `${id} got to ${far.toFixed(2)} m`);
+  }
 });

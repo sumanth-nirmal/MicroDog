@@ -50,6 +50,18 @@ export function zoomies(p, half, drive, turning = 0) {
   return { cmd: [turning ? 0.25 : drive.forward, 0, turning * drive.turn], run: !turning, turning };
 }
 
+// A stroll with nobody steering: towards `goal` if there is one, otherwise in a wide curve, and
+// back towards the middle when a wall is near.
+export function stroll(p, half, drive, goal) {
+  if (wallAhead(p, half) < 0.8) goal = { x: 0, y: 0 };
+  let w = 0.35 * drive.turn;
+  if (goal) {
+    const e = Math.atan2(goal.y - p.y, goal.x - p.x) - p.yaw;
+    w = clamp(1.5 * Math.atan2(Math.sin(e), Math.cos(e)), -drive.turn, drive.turn);
+  }
+  return { cmd: [drive.forward, 0, w], run: false };
+}
+
 export class Brain {
   constructor(sim) {
     const { drive, mouth, joints } = sim.robot;

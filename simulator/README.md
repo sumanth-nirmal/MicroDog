@@ -13,6 +13,11 @@ Free, non-commercial, not affiliated with Pollen Robotics.
     npm run build         # static site in dist/
     npm run build:space   # the same, for a Hugging Face Space
 
+## Links that open on a move
+
+Add `?move=` to the address and the dog starts right away, for example `?move=kick`. The names are `kick`, `fetch`, `skate`,
+`realduck`, `run`, `walk`, `waddle`, `bow`, `cuddle`, `sit`, `nap`, `speak` and `tilt`.
+
 ## Adding a robot
 
 Every robot is a folder in `public/robots/`, listed in `public/robots/index.json`:
