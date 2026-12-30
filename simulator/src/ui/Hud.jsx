@@ -25,7 +25,7 @@ const time = (s) => `${s.toFixed(s % 1 ? 1 : 0)} s`;
 const FLAT = "@media (orientation: landscape) and (max-height: 500px)"; // a phone on its side
 
 export default function Hud() {
-  const { playing, activity, fetched, sockOut, touchMode, chase, mode, switching, canSkate, doing, muted, ducks, ducksTotal, dash, dashDone, best, used, crowned, hat, kicking, kicks } = useGame();
+  const { playing, activity, fetched, sockOut, touchMode, chase, mode, switching, canSkate, doing, muted, ducks, ducksTotal, dash, dashDone, best, used, crowned, hat, kicking, kicks, run } = useGame();
   // On a phone the duckling card covers the robot, so it leaves after a few seconds.
   const [tucked, setTucked] = useState(false);
   useEffect(() => {
@@ -40,7 +40,10 @@ export default function Hud() {
   const status = skates && activity === "waiting" ? "Ready to roll" : LABEL[activity] ?? "";
   const hint = skates
     ? touchMode ? "Push the stick up to skate, sideways to steer. Collect the ducklings!" : "Hold W or ↑ to skate, A and D to steer. Collect the ducklings!"
-    : touchMode ? "Tap the floor to drop a sock. Tap the dog to pet it." : "Click the floor to drop a sock. Click the dog to pet it. WASD or arrows to walk, hold Shift to run, drag to look around, Space to start over.";
+    : touchMode ? "Tap the floor to drop a sock. Tap the dog to pet it." : "Click the floor to drop a sock. Click the dog to pet it. WASD or arrows to walk, with Shift to run, drag to look around, Space to start over.";
+  const tip = (!used || (skates && !ducks)) && (
+    <Box component="p" sx={{ m: "0 auto", maxWidth: "min(34rem, calc(100vw - 2rem))", ...(touchMode ? { position: "fixed", zIndex: 9, left: "50%", transform: "translateX(-50%)", width: "max-content", top: "7.6rem", [FLAT]: { top: "4.4rem" } } : { mb: ".5rem" }), textAlign: "center", fontSize: ".95rem", lineHeight: 1.4, color: CREAM, textShadow: "0 1px 4px #000", pointerEvents: "none" }}>{hint}</Box>
+  );
   return (
     <>
       <Box sx={{ position: "fixed", zIndex: 13, top: "1rem", left: "1rem", right: "1rem", display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: ".6rem", pointerEvents: "none", "& > *": { pointerEvents: "auto" } }}>
@@ -64,7 +67,10 @@ export default function Hud() {
           <Box sx={{ mt: ".5rem" }}><Btn style={{ background: COMIC_INK }} onClick={() => gameApi.newDucks()}>Hide them again</Btn></Box>
         </Box>
       )}
-      <Box role="toolbar" aria-label="Moves" sx={{ position: "fixed", zIndex: 11, bottom: touchMode ? "11.2rem" : "1.1rem", left: "1rem", right: "1rem", ...(touchMode && { maxWidth: "23rem", mx: "auto", [FLAT]: { bottom: ".8rem", left: "10.4rem", right: "10.4rem", maxWidth: "none" } }), display: "flex", flexWrap: "wrap", justifyContent: "center", gap: touchMode ? ".4rem" : ".5rem", pointerEvents: "none", "& > *": { pointerEvents: "auto" } }}>
+      {touchMode && tip}
+      <Box role="toolbar" aria-label="Moves" sx={{ position: "fixed", zIndex: 11, bottom: touchMode ? "11.2rem" : "1.1rem", left: "1rem", right: "1rem", ...(touchMode && { maxWidth: "23rem", mx: "auto", [FLAT]: { bottom: ".8rem", left: "10.4rem", right: "10.4rem", maxWidth: "none" } }), display: "flex", flexWrap: "wrap", justifyContent: "center", gap: touchMode ? ".4rem" : ".5rem", pointerEvents: "none", "& > button": { pointerEvents: "auto" } }}>
+        {!touchMode && tip && <Box sx={{ flexBasis: "100%" }}>{tip}</Box>}
+        {!skates && !touchMode && <Btn k={!run && "Shift + W"} aria-pressed={run} onClick={() => gameApi.toggleRun()}>{run ? "Stop" : "Run"}</Btn>}
         {!skates && <Btn k="R" aria-pressed={doing === "sit"} onClick={() => gameApi.act("sit")}>{doing === "sit" ? "Stand" : "Sit"}</Btn>}
         {!skates && <Btn k="B" onClick={() => gameApi.act("bow")}>Bow</Btn>}
         {!skates && <Btn k="V" onClick={() => gameApi.act("waddle")}>Waddle</Btn>}
@@ -80,9 +86,6 @@ export default function Hud() {
         <Btn k="C" aria-pressed={chase} onClick={() => useGame.setState({ chase: !chase })}>Follow</Btn>
         {canSkate && <Btn k="M" style={{ background: COMIC_ORANGE, color: COMIC_INK }} disabled={switching} onClick={() => gameApi.switchMode()}>{switching ? "One moment" : skates ? "Skates off" : "Skates on"}</Btn>}
       </Box>
-      {(!used || (skates && !ducks)) && (
-        <Box component="p" sx={{ position: "fixed", zIndex: 9, m: 0, left: "50%", transform: "translateX(-50%)", width: "max-content", maxWidth: "min(34rem, calc(100vw - 2rem))", ...(touchMode ? { top: "7.6rem", [FLAT]: { top: "4.4rem" } } : { bottom: { xs: "8.2rem", lg: "5rem" } }), textAlign: "center", fontSize: ".95rem", lineHeight: 1.4, color: CREAM, textShadow: "0 1px 4px #000", pointerEvents: "none" }}>{hint}</Box>
-      )}
     </>
   );
 }

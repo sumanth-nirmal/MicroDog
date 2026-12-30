@@ -17,23 +17,37 @@ export const GESTURES = {
   nuzzle: { seconds: 1.8, at: (t) => ({ head_roll: 0.24 * Math.sin(9 * t) * bump(t, 1.8), head_pitch: -0.25 * bump(t, 1.8), mouth: 0.35 * bump(t, 1.8) }) },
 };
 
+// Metres to the wall straight ahead, in an arena with walls `half` metres from the middle.
+function wallAhead(p, half) {
+  const c = Math.cos(p.yaw), s = Math.sin(p.yaw);
+  return Math.min(c ? (half - Math.sign(c) * p.x) / Math.abs(c) : Infinity, s ? (half - Math.sign(s) * p.y) / Math.abs(s) : Infinity);
+}
+
 // Keeps a player from ramming a wall `half` metres from the middle: slow down, stop,
 // and on skates, which cannot go backwards, steer back towards the middle.
 export function mindTheWalls(p, half, cmd, run, drive) {
   let [v, y, w] = cmd;
   if (v <= 0) return { cmd, run };
-  const c = Math.cos(p.yaw), s = Math.sin(p.yaw);
-  const ahead = Math.min(c ? (half - Math.sign(c) * p.x) / Math.abs(c) : Infinity, s ? (half - Math.sign(s) * p.y) / Math.abs(s) : Infinity);
+  const ahead = wallAhead(p, half);
   if (drive.minForward) {
     if (ahead < 3.1) {
       const e = Math.atan2(-p.y, -p.x) - p.yaw;
       w = (Math.sin(e) >= 0 ? 1 : -1) * drive.turn;
     }
   } else {
-    if (ahead < 0.95) run = false;
+    if (ahead < 1.25) run = false;
     if (ahead < 0.3) v = 0;
   }
   return { cmd: [v, y, w], run };
+}
+
+// Zoomies: the robot runs up and down the arena with nobody steering. It dashes until a wall is
+// near, slows down, turns towards the middle and dashes again. `turning` is the last answer's.
+export function zoomies(p, half, drive, turning = 0) {
+  const e = Math.atan2(-p.y, -p.x) - p.yaw, home = Math.atan2(Math.sin(e), Math.cos(e));
+  if (turning ? Math.abs(home) < 0.4 : wallAhead(p, half) > 2.1) turning = 0;
+  else turning ||= home >= 0 ? 1 : -1;
+  return { cmd: [turning ? 0.25 : drive.forward, 0, turning * drive.turn], run: !turning, turning };
 }
 
 export class Brain {
@@ -96,9 +110,10 @@ export class Brain {
     if (drive.turnForward) v = Math.min(v, drive.forward + (drive.turnForward - drive.forward) * Math.min(1, Math.abs(w) / drive.turn));
     if (this.fast) w = clamp(w, -drive.run.turn, drive.run.turn);
     const top = drive.forward;
-    this.twist[0] = slew(this.twist[0], v, (this.twist[0] > top || fast ? 1.2 : 3) * dt);
+    // Out of a run it slows down gently: braking harder can tip it over.
+    this.twist[0] = slew(this.twist[0], v, (fast ? 1.2 : this.twist[0] > top ? 0.7 : 3) * dt);
     this.twist[1] = slew(this.twist[1], w, 5 * dt);
-    if (this.sprint) this.fast = fast ? this.fast || this.twist[0] > top - 0.05 : this.fast && this.twist[0] > top + 0.02;
+    if (this.sprint) this.fast = fast ? this.fast || this.twist[0] > top - 0.05 : this.fast && this.twist[0] > top + 0.005;
     this.still = Math.abs(this.twist[0]) + Math.abs(this.twist[1]) < 0.02 ? this.still + dt : 0;
 
     const extra = this.#head(look, dt);

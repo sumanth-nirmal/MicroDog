@@ -7,7 +7,7 @@ import fs from "node:fs";
 import { nodeSim, rng } from "./node-sim.js";
 import { Policy } from "../src/core/policy.js";
 import { Fetch, DONE } from "../src/core/fetch.js";
-import { Brain } from "../src/core/brain.js";
+import { Brain, mindTheWalls, zoomies } from "../src/core/brain.js";
 import { Kick, KICK } from "../src/core/kick.js";
 
 let sim;
@@ -200,4 +200,33 @@ test("kicks the ball along with alternate feet, stays off the walls, and nothing
     for (let i = 0; i < 150; i++) await b.step([0, 0, 0]);
     assert(s.pose().up > 0.97, "stands again");
   }
+});
+
+test("the Run button: two minutes of dashes, half of it at a run, without a fall or a wall", async () => {
+  const s = await nodeSim("microdog", 2.7), b = new Brain(s);
+  let turning = 0, cmd, run, fast = 0, far = 0;
+  for (let k = 0; k < 120 / s.dt; k++) {
+    const p = s.pose();
+    ({ cmd, run, turning } = zoomies(p, 2.7, s.robot.drive, turning));
+    const safe = mindTheWalls(p, 2.7, cmd, run, s.robot.drive);
+    await b.step(safe.cmd, { run: safe.run });
+    if (b.fast) fast += s.dt;
+    far = Math.max(far, Math.abs(p.x), Math.abs(p.y));
+    assert(p.up > 0.8, `tipped over after ${(k * s.dt).toFixed(1)} s`);
+  }
+  assert(fast > 50, `ran only ${fast.toFixed(0)} s`);
+  assert(far < 2.5, `got to ${far.toFixed(2)} m`);
+});
+
+test("slows down from a run without tipping over, at nearly any moment", async () => {
+  const s = await nodeSim("microdog"), b = new Brain(s), tipped = [];
+  for (let T = 95; T < 250; T += 14) for (const cmd of [[0.4, 0, 0], [0, 0, 0], [0.4, 0, 1], [0.4, 0, -1]]) {
+    s.reset();
+    b.reset();
+    for (let k = 0; k < T + 130; k++) {
+      await b.step(k < T ? [0.4, 0, 0] : cmd, { run: k < T });
+      if (s.pose().up < 0.8) { tipped.push(`${(T * s.dt).toFixed(1)} s, then ${cmd}`); break; }
+    }
+  }
+  assert(tipped.length <= 1, `tipped over after a run of ${tipped.join("; ")}`); // 1 of 48; braking harder made it 1 in 10
 });

@@ -18,7 +18,7 @@ export const useGame = create(() => ({
   switching: false, // the other body is loading
   canSkate: false,
   doing: null, // the move being held or played
-  run: false, // run button (touch); Shift on a keyboard
+  run: false, // run button; Shift on a keyboard
   muted: false,
   ducks: 0, ducksTotal: 0,
   dash: 0, // skating: seconds since the first duckling

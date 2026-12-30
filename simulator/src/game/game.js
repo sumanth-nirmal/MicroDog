@@ -22,7 +22,7 @@ import { Ducklings } from "./ducklings.js";
 import { sfx, unlock, setMuted, rolling } from "./fx/sound.js";
 import { Fetch, STATES, DONE, PICK } from "../core/fetch.js";
 import { Kick, KICK } from "../core/kick.js";
-import { Brain, mindTheWalls } from "../core/brain.js";
+import { Brain, mindTheWalls, zoomies } from "../core/brain.js";
 import { clamp, wrap } from "../core/sim.js";
 
 const HOME = [0, 0]; // where the sock goes, MuJoCo coordinates
@@ -147,7 +147,7 @@ export async function bootGame({ scene, camera, renderer }) {
   controller.setLocked(true);
 
   let mode = "idle"; // "idle" | "drive" | "fetch" | "kick"
-  let fellAt = 0, restAt = 0, praiseUntil = 0, time = 0, dropAt = null, wantFetch = false, hadRun = false, kicks = 0;
+  let fellAt = 0, restAt = 0, praiseUntil = 0, time = 0, dropAt = null, wantFetch = false, hadRun = false, kicks = 0, turning = 0;
   let lastInput = 0, nextFidget = 6, nextZ = 0, cursor = null, cursorAt = -99, speed = 0, dashFrom = 0;
   const onMat = () => { const [x, y] = kit.fetcher.toyPose(); return Math.hypot(x - HOME[0], y - HOME[1]) < 0.2; };
   const headPos = (up = 0.07) => { kit.poses.at(kit.head, 1); return new THREE.Vector3(kit.poses.v.x, kit.poses.v.z + up, -kit.poses.v.y); };
@@ -155,6 +155,19 @@ export async function bootGame({ scene, camera, renderer }) {
   const say = (activity) => get().activity !== activity && set({ activity });
   const playing = () => get().playing && !get().switching;
   const touched = () => { lastInput = time; if (!get().used) set({ used: true }); };
+
+  // The Run button. With a touch stick it only sets the pace; on a computer the dog also takes off by itself.
+  function toggleRun() {
+    if (get().run) return stopRun();
+    if (mode === "fetch") return;
+    endKick();
+    putBallAway();
+    kit.brain.stand();
+    wantFetch = false;
+    turning = 0;
+    set({ run: true });
+  }
+  const stopRun = () => get().run && set({ run: false });
 
   function newDucks() {
     kit.ducklings.scatter(kit.sim.pose());
@@ -166,6 +179,7 @@ export async function bootGame({ scene, camera, renderer }) {
     if (!kit.kicker || fellAt || mode === "fetch") return;
     if (mode === "kick") return endKick();
     if (kit.brain.doing) kit.brain.stand();
+    stopRun();
     wantFetch = false;
     kicks = 0;
     kit.kicker.start();
@@ -189,6 +203,7 @@ export async function bootGame({ scene, camera, renderer }) {
   }
   function respawn(fresh) {
     endKick();
+    stopRun();
     const { sim, sock, fetcher } = kit;
     const out = sock?.mesh.visible, p = out ? fetcher.toyPose() : null;
     sim.reset();
@@ -207,6 +222,7 @@ export async function bootGame({ scene, camera, renderer }) {
   function startFetch() {
     if (!kit.fetcher || !kit.sock.mesh.visible) return;
     endKick();
+    stopRun();
     putBallAway();
     wantFetch = true;
   }
@@ -236,7 +252,7 @@ export async function bootGame({ scene, camera, renderer }) {
     touched();
     if (name === "speak") speak();
     else if (name === "tilt") { kit.brain.gestureNow(pick(["tilt", "tiltBack"])); sfx.curious(); pops.say(headPos(0.09), "?", "#ffe14d", 0.12); }
-    else if (kit.brain.can(name) && mode !== "fetch") { endKick(); kit.brain.play(name); }
+    else if (kit.brain.can(name) && mode !== "fetch") { endKick(); stopRun(); kit.brain.play(name); }
   }
   function pet() {
     touched();
@@ -354,7 +370,11 @@ export async function bootGame({ scene, camera, renderer }) {
       dropAt = null;
       startFetch();
     }
-    const cmd = controller.getCommand(), driving = controller.anyActive() && !controller.locked;
+    let cmd = controller.getCommand(), driving = controller.anyActive() && !controller.locked, run = keyboard.pressed.run || get().run;
+    if (get().run && !get().touchMode && !controller.locked) {
+      if (driving && cmd[0] < 0) stopRun(); // the back key ends the zoomies
+      else if (!driving) { ({ cmd, run, turning } = zoomies(sim.pose(), kit.half, robot.drive, turning)); driving = true; }
+    }
     const steering = mode === "kick" && driving && cmd[0] >= 0; // while kicking, left and right bend the line; back stops
     if (steering) touched();
     else if (driving) { endKick(); mode = "drive"; restAt = time; praiseUntil = 0; wantFetch = false; touched(); }
@@ -398,10 +418,10 @@ export async function bootGame({ scene, camera, renderer }) {
       say(k.state === KICK ? "kicking" : "getting ready");
       if (k.over) endKick();
     } else {
-      const safe = mindTheWalls(p, kit.half, mode === "drive" ? cmd : [0, 0, 0], keyboard.pressed.run || get().run, robot.drive);
+      const safe = mindTheWalls(p, kit.half, mode === "drive" ? cmd : [0, 0, 0], run, robot.drive);
       await brain.step(safe.cmd, { run: safe.run, look: lookTarget(p, cmd, mode === "drive") });
       const quiet = mode === "idle" && !brain.doing && !wantFetch;
-      if (mode === "drive") say(robot.drive.minForward ? "skating" : brain.fast ? "running" : "you drive");
+      if (mode === "drive") say(robot.drive.minForward ? "skating" : brain.fast || (get().run && !get().touchMode) ? "running" : "you drive");
       else if (brain.doing) say(brain.doing);
       else if (time > praiseUntil) say("waiting");
       if (quiet && playing()) {
@@ -552,7 +572,7 @@ export async function bootGame({ scene, camera, renderer }) {
     },
     pause: () => { controller.setLocked(true); set({ playing: false }); },
     mute: () => { const m = !get().muted; setMuted(m); set({ muted: m }); },
-    throwAnywhere, throwSock, startFetch, toggleKick: () => { if (playing()) { touched(); toggleKick(); } }, act, pet, switchMode, newDucks, nextHat, photo,
+    throwAnywhere, throwSock, startFetch, toggleKick: () => { if (playing()) { touched(); toggleKick(); } }, toggleRun: () => { if (playing() && !fellAt) { touched(); toggleRun(); } }, act, pet, switchMode, newDucks, nextHat, photo,
     respawn: () => respawn(true),
     camera, orbit, kit: () => kit,
   });

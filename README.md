@@ -4,7 +4,7 @@
 
 **The dog that thinks it's a duck.**
 
-<img src="media/hero.gif" width="540" alt="One robot duck loses its head, two ducks snap together and get a coat, and the robot dog they become stands up on its back legs like a duck">
+<img src="media/hero.webp" width="540" alt="One robot duck loses its head, two ducks snap together and get a coat, and the robot dog they become stands up on its back legs like a duck">
 
 ### [▶ Drive it in your browser](https://huggingface.co/spaces/sumanth724/MicroDog)
 
@@ -19,19 +19,19 @@ joined two of them together in simulation. One head, four legs, 25 motors, and a
 
 <table align="center">
   <tr>
-    <td align="center"><img src="media/kick.gif" width="240" alt="MicroDog kicking an orange ball along"><br><b>Plays ball</b></td>
-    <td align="center"><img src="media/pick.gif" width="240" alt="MicroDog picks up a sock and puts it down"><br><b>Fetches socks</b></td>
-    <td align="center"><img src="media/skate.gif" width="240" alt="MicroDog kicking along on roller skates"><br><b>Roller skates</b></td>
+    <td align="center"><img src="media/kick.webp" width="240" alt="MicroDog kicking an orange ball along"><br><b>Plays ball</b></td>
+    <td align="center"><img src="media/pick.webp" width="240" alt="MicroDog picks up a sock and puts it down"><br><b>Fetches socks</b></td>
+    <td align="center"><img src="media/skate.webp" width="240" alt="MicroDog kicking along on roller skates"><br><b>Roller skates</b></td>
   </tr>
   <tr>
-    <td align="center"><img src="media/walk.gif" width="240" alt="MicroDog walking with four yellow ducklings behind it"><br><b>Walks its ducklings</b></td>
-    <td align="center"><img src="media/waddle.gif" width="240" alt="MicroDog waddling"><br><b>Waddles</b></td>
-    <td align="center"><img src="media/run.gif" width="240" alt="MicroDog running"><br><b>Runs</b></td>
+    <td align="center"><img src="media/walk.webp" width="240" alt="MicroDog walking with four yellow ducklings behind it"><br><b>Walks its ducklings</b></td>
+    <td align="center"><img src="media/waddle.webp" width="240" alt="MicroDog waddling"><br><b>Waddles</b></td>
+    <td align="center"><img src="media/run.webp" width="240" alt="MicroDog running"><br><b>Runs</b></td>
   </tr>
   <tr>
-    <td align="center"><img src="media/realduck.gif" width="240" alt="MicroDog standing up on its back legs like a real duck"><br><b>Is a real duck</b></td>
-    <td align="center"><img src="media/bow.gif" width="240" alt="MicroDog doing a play bow with a propeller hat on"><br><b>Play bows</b></td>
-    <td align="center"><img src="media/pet.gif" width="240" alt="Hearts float up while MicroDog is petted"><br><b>Needs cuddles</b></td>
+    <td align="center"><img src="media/realduck.webp" width="240" alt="MicroDog standing up on its back legs like a real duck"><br><b>Is a real duck</b></td>
+    <td align="center"><img src="media/bow.webp" width="240" alt="MicroDog doing a play bow with a propeller hat on"><br><b>Play bows</b></td>
+    <td align="center"><img src="media/pet.webp" width="240" alt="Hearts float up while MicroDog is petted"><br><b>Needs cuddles</b></td>
   </tr>
 </table>
 
