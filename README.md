@@ -6,7 +6,7 @@
 
 <img src="media/hero.gif" width="540" alt="One robot duck loses its head, two ducks snap together and get a coat, and the robot dog they become stands up on its back legs like a duck">
 
-### [▶ Drive it in your browser](https://huggingface.co/spaces/YOUR_HF_NAME/microdog)
+### [▶ Drive it in your browser](https://huggingface.co/spaces/sumanth724/MicroDog)
 
 Free. Nothing to install, no account.
 

@@ -7,8 +7,8 @@ sdk: static
 app_file: index.html
 header: mini
 pinned: true
-short_description: The dog that thinks it's a duck. Drive it!
-thumbnail: https://huggingface.co/spaces/YOUR_HF_NAME/microdog/resolve/main/card.jpg
+short_description: "Two Micro Ducks joined into a dog that thinks it's a duck"
+thumbnail: https://huggingface.co/spaces/sumanth724/MicroDog/resolve/main/card.jpg
 license: apache-2.0
 tags:
   - robotics
