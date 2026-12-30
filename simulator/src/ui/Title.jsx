@@ -5,6 +5,7 @@ import { ComicButton, ComicTitle, CREAM, COMIC_ORANGE } from "./comic.jsx";
 export const LINKS = {
   simulator: "https://huggingface.co/spaces/pollen-robotics/microduck-simulator",
   microduck: "https://github.com/pollen-robotics/microduck_rl",
+  repo: "https://github.com/sumanth-nirmal/MicroDog",
 };
 const linkSx = { color: "#fff", textDecorationColor: COMIC_ORANGE, textUnderlineOffset: "3px" };
 
@@ -20,7 +21,7 @@ export default function Title() {
         </Box>
       </Box>
       <Box sx={{ display: "flex", flexWrap: "wrap", gap: "1.25rem 2.5rem", alignItems: "flex-end", justifyContent: "space-between" }}>
-        <Box sx={{ minHeight: "4rem", display: "flex", alignItems: "center" }}>
+        <Box sx={{ minHeight: "4rem", display: "flex", alignItems: "center", gap: "1.5rem" }}>
           {boot === "ready" && <ComicButton id="play" size="medium" onDark onClick={() => gameApi.play()}>Play</ComicButton>}
           {boot === "loading" && (
             <Box role="status" sx={{ width: "15rem" }}>
@@ -31,6 +32,7 @@ export default function Title() {
             </Box>
           )}
           {boot === "error" && <Box role="alert" sx={{ maxWidth: "26rem", color: CREAM }}>The simulator could not start: {step}</Box>}
+          <Box component="a" href={LINKS.repo} target="_blank" rel="noopener noreferrer" sx={{ ...linkSx, fontSize: "1.1rem", whiteSpace: "nowrap" }}>See it on GitHub</Box>
         </Box>
         <Box component="p" sx={{ m: 0, maxWidth: "27rem", fontSize: ".95rem", lineHeight: 1.5, color: "rgba(255,255,255,.85)" }}>
           Built on <Box component="a" href={LINKS.simulator} target="_blank" rel="noopener noreferrer" sx={linkSx}>Pollen Robotics' Microduck simulator</Box>, with parts from their <Box component="a" href={LINKS.microduck} target="_blank" rel="noopener noreferrer" sx={linkSx}>Micro Duck</Box>. A fan project, not affiliated with Pollen Robotics.{" "}

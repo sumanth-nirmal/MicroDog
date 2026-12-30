@@ -7,6 +7,7 @@ export const useGame = create(() => ({
   step: "Starting", // what is loading, or the error text
   progress: 0, // 0..1
   playing: false,
+  settling: false, // just started: a second click on Play must not press what is behind it
   creditsOpen: false,
   robot: null, // robot.json once loaded
   activity: "", // what the robot is doing, in words

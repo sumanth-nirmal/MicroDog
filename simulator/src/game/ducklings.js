@@ -41,6 +41,7 @@ export function duckling() {
 export class Ducklings {
   constructor(count, half) {
     this.half = half;
+    this.notice = Math.min(NOTICE, half * 0.29); // they hide further away than this, so none comes before you go looking
     this.group = new THREE.Group();
     this.list = Array.from({ length: count }, duckling);
     for (const d of this.list) this.group.add(d.g);
@@ -60,7 +61,7 @@ export class Ducklings {
   get found() { return this.list.filter((d) => d.order >= 0).length; }
 
   scatter(avoid = { x: 0, y: 0 }) {
-    const L = this.half - 0.45, clear = Math.min(0.9, this.half * 0.4), gap = this.half * 0.35;
+    const L = this.half - 0.45, clear = this.notice + 0.2, gap = this.half * 0.35;
     this.list.forEach((d, i) => {
       for (let k = 0; k < 200; k++) {
         d.x = L * (2 * Math.random() - 1);
@@ -88,7 +89,7 @@ export class Ducklings {
       d.t += dt;
       if (d.order < 0) {
         if (Math.hypot(d.x - x, d.y - y) < REACH) { d.order = order++; d.ring.visible = false; joined++; }
-        const ex = x - d.x, ey = y - d.y, e = Math.hypot(ex, ey), keen = e < Math.min(NOTICE, this.half * 0.29);
+        const ex = x - d.x, ey = y - d.y, e = Math.hypot(ex, ey), keen = e < this.notice;
         if (keen) {
           d.x += (ex / e) * WADDLE * dt;
           d.y += (ey / e) * WADDLE * dt;

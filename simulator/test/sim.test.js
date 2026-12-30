@@ -8,6 +8,7 @@ import { nodeSim, rng } from "./node-sim.js";
 import { Policy } from "../src/core/policy.js";
 import { Fetch, DONE } from "../src/core/fetch.js";
 import { Brain, mindTheWalls, zoomies, stroll } from "../src/core/brain.js";
+import { ARENA_HALF, RINK_HALF } from "../src/game/constants.js";
 import { Kick, KICK } from "../src/core/kick.js";
 
 let sim;
@@ -177,8 +178,8 @@ test("ball kicking: inputs and network outputs match the training simulator, kic
 });
 
 test("kicks the ball along with alternate feet, stays off the walls, and nothing but the feet moves the ball", async () => {
-  const s = await nodeSim("microdog", 2.7), k = new Kick(s), b = new Brain(s);
-  for (const seed of [1, 2, 3]) {
+  const s = await nodeSim("microdog", ARENA_HALF), k = new Kick(s), b = new Brain(s);
+  for (const seed of [1, 2, 3, 4, 5, 12, 21]) {
     const U = rng(seed);
     s.reset({ x: U(-1.5, 1.5), y: U(-1.5, 1.5), yaw: U(-3, 3) });
     b.reset();
@@ -186,11 +187,11 @@ test("kicks the ball along with alternate feet, stays off the walls, and nothing
     const feet = [];
     let last = null;
     for (let i = 0; i < 1500 && !k.over; i++) {
-      await k.step(b, 0, 2.7);
+      await k.step(b, 0, ARENA_HALF);
       if (k.state !== KICK) continue;
       if (k.kicks > feet.length) feet.push(k.armed);
       const v = Math.hypot(s.data.qvel[s.ballV], s.data.qvel[s.ballV + 1]);
-      const atWall = Math.max(Math.abs(s.data.qpos[s.ballQ]), Math.abs(s.data.qpos[s.ballQ + 1])) > 2.6;
+      const atWall = Math.max(Math.abs(s.data.qpos[s.ballQ]), Math.abs(s.data.qpos[s.ballQ + 1])) > ARENA_HALF - 0.1;
       if (last !== null && !atWall && !s.touch[0] && !s.touch[1]) assert(v < last + 0.03, `ball sped up on its own: ${last} -> ${v}`);
       last = v;
       assert(!s.fallen());
@@ -203,19 +204,19 @@ test("kicks the ball along with alternate feet, stays off the walls, and nothing
 });
 
 test("the Run button: two minutes of dashes, half of it at a run, without a fall or a wall", async () => {
-  const s = await nodeSim("microdog", 2.7), b = new Brain(s);
+  const s = await nodeSim("microdog", ARENA_HALF), b = new Brain(s);
   let turning = 0, cmd, run, fast = 0, far = 0;
   for (let k = 0; k < 120 / s.dt; k++) {
     const p = s.pose();
-    ({ cmd, run, turning } = zoomies(p, 2.7, s.robot.drive, turning));
-    const safe = mindTheWalls(p, 2.7, cmd, run, s.robot.drive);
+    ({ cmd, run, turning } = zoomies(p, ARENA_HALF, s.robot.drive, turning));
+    const safe = mindTheWalls(p, ARENA_HALF, cmd, run, s.robot.drive);
     await b.step(safe.cmd, { run: safe.run });
     if (b.fast) fast += s.dt;
     far = Math.max(far, Math.abs(p.x), Math.abs(p.y));
     assert(p.up > 0.8, `tipped over after ${(k * s.dt).toFixed(1)} s`);
   }
   assert(fast > 50, `ran only ${fast.toFixed(0)} s`);
-  assert(far < 2.5, `got to ${far.toFixed(2)} m`);
+  assert(far < ARENA_HALF - 0.2, `got to ${far.toFixed(2)} m`);
 });
 
 test("slows down from a run without tipping over, at nearly any moment", async () => {
@@ -232,7 +233,7 @@ test("slows down from a run without tipping over, at nearly any moment", async (
 });
 
 test("strolls by itself after a link: a minute on foot and on skates, without a fall or a wall", async () => {
-  for (const [id, half] of [["microdog", 2.7], ["microdog-skates", 6.9]]) {
+  for (const [id, half] of [["microdog", ARENA_HALF], ["microdog-skates", RINK_HALF]]) {
     const s = await nodeSim(id, half), b = new Brain(s);
     let far = 0, way = 0, last = s.pose();
     for (let k = 0; k < 60 / s.dt; k++) {
@@ -246,4 +247,13 @@ test("strolls by itself after a link: a minute on foot and on skates, without a 
     assert(way > 15, `${id} went only ${way.toFixed(1)} m`);
     assert(far < half - 0.2, `${id} got to ${far.toFixed(2)} m`);
   }
+});
+
+test("comes back from a far corner of the playground to fetch", async () => {
+  const s = await nodeSim("microdog", ARENA_HALF), f = new Fetch(s);
+  s.reset({ x: ARENA_HALF - 0.6, y: 0.6 - ARENA_HALF, yaw: 0 });
+  s.placeToy(-0.9, 0.7, 1, 0.22);
+  f.start([0, 0]);
+  for (let k = 0; k < 90 * 50 && !f.over; k++) { await f.step(); assert(!s.fallen()); }
+  assert.equal(f.state, DONE);
 });

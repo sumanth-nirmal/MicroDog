@@ -1,7 +1,7 @@
 // Arena size and the names arena.js expects. MicroDog version: the arena is
-// 5.4 m wide instead of 3 m (a longer robot, and it carries things across
+// 9 m wide instead of 3 m (a longer robot, and it carries things across
 // it), and everything about a robot moved to public/robots/<id>/robot.json.
-export const ARENA_HALF = 2.7; // inner half-size, m: room to run
+export const ARENA_HALF = 4.5; // inner half-size, m: room to run
 export const RINK_HALF = 6.9; // the skating rink
 export const ARENA_WALL_H = 0.25;
 export const ARENA_WALL_T = 0.05;

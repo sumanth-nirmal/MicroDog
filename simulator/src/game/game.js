@@ -318,7 +318,7 @@ export async function bootGame({ scene, camera, renderer }) {
   on("chaseToggle", () => set({ chase: !get().chase }));
   for (const [key, name] of Object.entries({ sitToggle: "sit", bow: "bow", waddle: "waddle", realduck: "realduck", nap: "nap", quack: "speak", tilt: "tilt" })) on(key, () => act(name));
 
-  // Click the robot to pet it, or the floor to drop the sock there; a drag turns the camera.
+  // Click the robot to pet it; a drag turns the camera. The floor does nothing: a stray click should not start a fetch.
   const el = renderer.domElement, ray = new THREE.Raycaster(), floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3(), back = new THREE.Vector3();
   const aim = (e) => {
     const r = el.getBoundingClientRect();
@@ -339,8 +339,7 @@ export async function bootGame({ scene, camera, renderer }) {
     const d = down;
     down = null;
     if (!d || !playing() || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > CLICK_PX || performance.now() - d[2] > CLICK_MS) return;
-    if (aim(e)) return pet();
-    if (ray.ray.intersectPlane(floor, hit) && Math.abs(hit.x) < kit.half + 0.3 && Math.abs(hit.z) < kit.half + 0.3) throwSock(hit.x, -hit.z);
+    if (!get().settling && aim(e)) pet();
   });
 
   // Where the head points when nothing else needs it.
@@ -571,7 +570,10 @@ export async function bootGame({ scene, camera, renderer }) {
     kick: toggleKick,
     fetch: () => throwSock(0.6, 0.12),
     run: () => (get().touchMode ? alone((p, d) => { const z = zoomies(p, kit.half, d, turning); turning = z.turning; return z; }, 30) : toggleRun()),
-    walk: () => alone((p, d) => stroll(p, kit.half, d, kit.ducklings.nearest(p.x, p.y)), 40),
+    walk: () => {
+      kit.ducklings.list.forEach((d, i) => Object.assign(d, { x: 0.8 + 0.4 * i, y: i % 2 ? 0.25 : -0.25 })); // waiting along the way
+      alone((p, d) => stroll(p, kit.half, d, kit.ducklings.nearest(p.x, p.y)), 40);
+    },
     skate: async () => { await switchMode("skates"); if (get().mode === "skates") alone((p, d) => stroll(p, kit.half, d), 30); },
     cuddle: () => { act("sit"); setTimeout(() => playing() && pet(), 1800); },
     ...Object.fromEntries(["realduck", "waddle", "bow", "sit", "nap", "speak", "tilt"].map((name) => [name, () => act(name)])),
@@ -580,8 +582,9 @@ export async function bootGame({ scene, camera, renderer }) {
 
   function start(first) {
     controller.setLocked(false);
-    set({ playing: true });
+    set({ playing: true, settling: true });
     lastInput = time;
+    setTimeout(() => set({ settling: false }), 700);
     setTimeout(first, 500);
   }
   Object.assign(gameApi, {

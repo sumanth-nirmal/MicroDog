@@ -13,7 +13,7 @@ const LANE = 0.035; // m, sideways line of each front foot
 const OUT = 0.018, TOUCH_N = 0.02;
 const LOST = { near: 0.1, far: 0.6, side: 0.16 }; // m, as in training
 
-const ROOM = 2.3, WALL = 0.45; // m to the wall ahead: start curving, give up
+const ROOM = 2.9, WALL = 0.9; // m to the wall ahead: start curving, give up
 const TURN = 0.3; // rad/s, the fastest its line may turn while it keeps the ball
 
 export const [AIM, READY, KICK, OVER] = [0, 1, 2, 3];
